@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHY102 — Field Bench</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg:#0a0d12;
+    --panel:#11151c;
+    --panel-2:#161c25;
+    --line:#232b37;
+    --amber:#ffb000;
+    --amber-dim:#8a6100;
+    --cyan:#5eead4;
+    --text:#e7e4dc;
+    --text-dim:#8b93a1;
+    --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  .app{display:flex;min-height:100vh;}
+  .rail{
+    width:260px;
+    flex-shrink:0;
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    padding:20px 0;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .rail-title{
+    padding:0 20px 16px 20px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:8px;
+  }
+  .rail-title .ch{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--amber);
+    font-size:11px;
+    letter-spacing:.18em;
+    display:block;
+    margin-bottom:4px;
+  }
+  .rail-title h1{
+    font-size:17px;
+    margin:0;
+    font-weight:700;
+    letter-spacing:.01em;
+  }
+  .rail-title .sub{
+    font-size:11px;
+    color:var(--text-dim);
+    margin-top:4px;
+  }
+  .nav-group{margin-top:14px;}
+  .nav-group .label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:.14em;
+    color:var(--text-dim);
+    padding:0 20px;
+    margin-bottom:4px;
+    text-transform:uppercase;
+  }
+  .nav-btn{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    color:var(--text-dim);
+    padding:9px 20px;
+    font-size:13px;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    border-left:2px solid transparent;
+    transition:.15s;
+  }
+  .nav-btn .idx{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--amber-dim);
+    width:18px;
+    flex-shrink:0;
+  }
+  .nav-btn:hover{color:var(--text);background:rgba(255,255,255,.02);}
+  .nav-btn.active{
+    color:var(--amber);
+    border-left-color:var(--amber);
+    background:linear-gradient(90deg, rgba(255,176,0,.08), transparent);
+  }
+  .nav-btn.active .idx{color:var(--amber);}
+
+  main{flex:1;padding:36px 44px 80px;max-width:920px;}
+
+  .panel-header{margin-bottom:28px;}
+  .panel-header .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--cyan);
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  .panel-header h2{
+    font-size:26px;
+    margin:6px 0 8px;
+    font-weight:700;
+  }
+  .panel-header p{
+    color:var(--text-dim);
+    font-size:14px;
+    line-height:1.55;
+    max-width:640px;
+    margin:0;
+  }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:22px 24px;
+    margin-bottom:20px;
+  }
+  .card h3{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-dim);
+    margin:0 0 16px;
+    font-weight:600;
+  }
+  .formula-strip{
+    font-family:'IBM Plex Mono',monospace;
+    background:#000;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:12px 16px;
+    color:var(--amber);
+    font-size:15px;
+    margin-bottom:18px;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+    gap:14px;
+    margin-bottom:16px;
+  }
+  .field label{
+    display:block;
+    font-size:11.5px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .field input, .field select{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    color:var(--text);
+    padding:9px 10px;
+    font-size:14px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .field input:focus, .field select:focus{
+    outline:none;
+    border-color:var(--amber-dim);
+  }
+  .row-actions{display:flex;gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap;}
+  button.compute{
+    background:var(--amber);
+    color:#1a1200;
+    border:none;
+    border-radius:6px;
+    padding:10px 18px;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    transition:.15s;
+  }
+  button.compute:hover{background:#ffc233;}
+  .readout{
+    margin-top:16px;
+    border:1px solid var(--line);
+    border-left:3px solid var(--cyan);
+    background:var(--panel-2);
+    border-radius:6px;
+    padding:14px 18px;
+    display:none;
+  }
+  .readout.show{display:block;}
+  .readout .rline{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    padding:3px 0;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .readout .rline .rk{color:var(--text-dim);}
+  .readout .rline .rv{color:var(--cyan);font-weight:600;}
+  .readout .note{
+    color:var(--text-dim);
+    font-size:12px;
+    margin-top:8px;
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+  }
+  .err{color:var(--danger);font-size:12.5px;margin-top:10px;display:none;font-family:'IBM Plex Mono',monospace;}
+  .err.show{display:block;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media (max-width:760px){.two-col{grid-template-columns:1fr;}}
+
+  .maxwell-eq{
+    display:grid;
+    grid-template-columns:120px 1fr;
+    gap:8px 18px;
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+    align-items:center;
+  }
+  .maxwell-eq:last-child{border-bottom:none;}
+  .maxwell-eq .name{
+    font-size:12px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+  .maxwell-eq .eqs{display:flex;flex-direction:column;gap:4px;}
+  .maxwell-eq .eq{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--amber);
+    font-size:15px;
+  }
+  .maxwell-eq .desc{
+    font-size:12.5px;
+    color:var(--text-dim);
+    grid-column:2;
+  }
+
+  .const-table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:12.5px;}
+  .const-table td{padding:6px 10px;border-bottom:1px solid var(--line);}
+  .const-table td:first-child{color:var(--text-dim);width:55%;}
+  .const-table td:last-child{color:var(--cyan);}
+
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px;}
+
+  @media (max-width:860px){
+    .app{flex-direction:column;}
+    .rail{width:100%;height:auto;position:relative;border-right:none;border-bottom:1px solid var(--line);}
+    main{padding:24px 18px 60px;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+  }
+
+  .section{display:none;}
+  .section.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav class="rail">
+    <div class="rail-title">
+      <span class="ch">PHY102 · ELECTROMAGNETISM</span>
+      <h1>Field Bench</h1>
+      <div class="sub">13 instruments, one bench</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="label">Electrostatics</div>
+      <button class="nav-btn active" data-section="forces"><span class="idx">01</span>Fundamental Forces</button>
+      <button class="nav-btn" data-section="coulomb"><span class="idx">02</span>Coulomb's Law</button>
+      <button class="nav-btn" data-section="field"><span class="idx">03</span>Field &amp; Potential</button>
+      <button class="nav-btn" data-section="gauss"><span class="idx">04</span>Gauss's Law</button>
+      <button class="nav-btn" data-section="cap"><span class="idx">05</span>Capacitance</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="label">Current &amp; Circuits</div>
+      <button class="nav-btn" data-section="resist"><span class="idx">06</span>Conductors &amp; Resistivity</button>
+      <button class="nav-btn" data-section="dc"><span class="idx">07</span>Ohm's Law / DC Circuits</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="label">Magnetism</div>
+      <button class="nav-btn" data-section="magforce"><span class="idx">08</span>Magnetic Fields</button>
+      <button class="nav-btn" data-section="biotsavart"><span class="idx">09</span>Biot–Savart / Ampère</button>
+      <button class="nav-btn" data-section="faraday"><span class="idx">10</span>Faraday / Lenz</button>
+      <button class="nav-btn" data-section="inductance"><span class="idx">11</span>Inductance / Transformers</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="label">Synthesis</div>
+      <button class="nav-btn" data-section="maxwell"><span class="idx">12</span>Maxwell's Equations</button>
+      <button class="nav-btn" data-section="ac"><span class="idx">13</span>AC Circuits</button>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- 01 FUNDAMENTAL FORCES -->
+    <section class="section active" id="sec-forces">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 01</span>
+        <h2>Fundamental Forces</h2>
+        <p>Compare the gravitational and electric force between two point masses/charges, and read the relative strength of nature's four forces.</p>
+      </div>
+
+      <div class="card">
+        <h3>Gravity vs. Electricity, head to head</h3>
+        <div class="formula-strip">F_g = G·m₁m₂/r² &nbsp;&nbsp;|&nbsp;&nbsp; F_e = k·q₁q₂/r²</div>
+        <div class="grid">
+          <div class="field"><label>m₁ (kg)</label><input type="number" id="ff-m1" value="1.67e-27"></div>
+          <div class="field"><label>m₂ (kg)</label><input type="number" id="ff-m2" value="1.67e-27"></div>
+          <div class="field"><label>q₁ (C)</label><input type="number" id="ff-q1" value="1.6e-19"></div>
+          <div class="field"><label>q₂ (C)</label><input type="number" id="ff-q2" value="1.6e-19"></div>
+          <div class="field"><label>r (m)</label><input type="number" id="ff-r" value="1e-15"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcForces()">Compute</button></div>
+        <div class="err" id="ff-err"></div>
+        <div class="readout" id="ff-out">
+          <div class="rline"><span class="rk">Gravitational force F_g</span><span class="rv" id="ff-fg"></span></div>
+          <div class="rline"><span class="rk">Electric force F_e</span><span class="rv" id="ff-fe"></span></div>
+          <div class="rline"><span class="rk">Ratio F_e / F_g</span><span class="rv" id="ff-ratio"></span></div>
+          <div class="note">Defaults model two protons 1 fm apart — a rough proxy for forces inside a nucleus. The electric force overwhelms gravity by ~36 orders of magnitude at atomic/subatomic scale; gravity only dominates at planetary scale because bulk matter is charge-neutral.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Relative strengths (reference)</h3>
+        <table class="const-table">
+          <tr><td>Strong nuclear force</td><td>~1</td></tr>
+          <tr><td>Electromagnetic force</td><td>~10⁻²</td></tr>
+          <tr><td>Weak nuclear force</td><td>~10⁻⁶</td></tr>
+          <tr><td>Gravitational force</td><td>~10⁻³⁸</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 02 COULOMB -->
+    <section class="section" id="sec-coulomb">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 02</span>
+        <h2>Coulomb's Law</h2>
+        <p>Force between two point charges separated by distance r, in vacuum or a dielectric medium.</p>
+      </div>
+      <div class="card">
+        <div class="formula-strip">F = k·|q₁·q₂| / r² &nbsp;&nbsp; k = 1/(4πε₀) ≈ 8.988×10⁹ N·m²/C²</div>
+        <div class="grid">
+          <div class="field"><label>q₁ (C)</label><input type="number" id="cl-q1" value="1e-6"></div>
+          <div class="field"><label>q₂ (C)</label><input type="number" id="cl-q2" value="-2e-6"></div>
+          <div class="field"><label>r (m)</label><input type="number" id="cl-r" value="0.05"></div>
+          <div class="field"><label>Relative permittivity εr</label><input type="number" id="cl-er" value="1"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcCoulomb()">Compute</button></div>
+        <div class="err" id="cl-err"></div>
+        <div class="readout" id="cl-out">
+          <div class="rline"><span class="rk">Force magnitude |F|</span><span class="rv" id="cl-f"></span></div>
+          <div class="rline"><span class="rk">Direction</span><span class="rv" id="cl-dir"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 FIELD & POTENTIAL -->
+    <section class="section" id="sec-field">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 03</span>
+        <h2>Electric Field &amp; Potential</h2>
+        <p>Field and potential at distance r from a point charge, plus the work/energy to move a second charge through that potential.</p>
+      </div>
+      <div class="card">
+        <div class="formula-strip">E = kq/r² &nbsp;&nbsp; V = kq/r &nbsp;&nbsp; W = qΔV</div>
+        <div class="grid">
+          <div class="field"><label>Source charge q (C)</label><input type="number" id="ep-q" value="3e-9"></div>
+          <div class="field"><label>Distance r (m)</label><input type="number" id="ep-r" value="0.3"></div>
+          <div class="field"><label>Test charge q₀ (C) — optional</label><input type="number" id="ep-q0" value="1e-9"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcFieldPotential()">Compute</button></div>
+        <div class="err" id="ep-err"></div>
+        <div class="readout" id="ep-out">
+          <div class="rline"><span class="rk">Electric field E</span><span class="rv" id="ep-e"></span></div>
+          <div class="rline"><span class="rk">Electric potential V</span><span class="rv" id="ep-v"></span></div>
+          <div class="rline"><span class="rk">Force on test charge F = q₀E</span><span class="rv" id="ep-f"></span></div>
+          <div class="rline"><span class="rk">Potential energy U = q₀V</span><span class="rv" id="ep-u"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 GAUSS -->
+    <section class="section" id="sec-gauss">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 04</span>
+        <h2>Gauss's Law</h2>
+        <p>Flux through a closed surface, and the field produced by three canonical symmetric charge distributions.</p>
+      </div>
+
+      <div class="card">
+        <h3>Flux from enclosed charge</h3>
+        <div class="formula-strip">Φ_E = Q_enc / ε₀</div>
+        <div class="grid">
+          <div class="field"><label>Q_enc (C)</label><input type="number" id="gs-q" value="5e-9"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcGaussFlux()">Compute</button></div>
+        <div class="readout" id="gs-out">
+          <div class="rline"><span class="rk">Electric flux Φ_E</span><span class="rv" id="gs-phi"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Field from symmetric distributions</h3>
+        <div class="field" style="margin-bottom:14px;">
+          <label>Geometry</label>
+          <select id="gs-shape" onchange="renderGaussShape()">
+            <option value="point">Point / spherical charge — E = kQ/r²</option>
+            <option value="line">Infinite line charge (λ) — E = λ/(2πε₀r)</option>
+            <option value="sheet">Infinite sheet charge (σ) — E = σ/(2ε₀)</option>
+          </select>
+        </div>
+        <div id="gs-shape-fields"></div>
+        <div class="row-actions"><button class="compute" onclick="calcGaussShape()">Compute</button></div>
+        <div class="err" id="gsx-err"></div>
+        <div class="readout" id="gsx-out">
+          <div class="rline"><span class="rk">Electric field E</span><span class="rv" id="gsx-e"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 CAPACITANCE -->
+    <section class="section" id="sec-cap">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 05</span>
+        <h2>Capacitance</h2>
+        <p>Parallel-plate capacitor geometry, stored energy, and series/parallel network reduction for two capacitors.</p>
+      </div>
+
+      <div class="card">
+        <h3>Parallel-plate capacitor</h3>
+        <div class="formula-strip">C = ε₀·εr·A/d &nbsp;&nbsp; Q = CV &nbsp;&nbsp; U = ½CV²</div>
+        <div class="grid">
+          <div class="field"><label>Plate area A (m²)</label><input type="number" id="cp-a" value="0.01"></div>
+          <div class="field"><label>Separation d (m)</label><input type="number" id="cp-d" value="0.001"></div>
+          <div class="field"><label>Dielectric constant εr</label><input type="number" id="cp-er" value="1"></div>
+          <div class="field"><label>Voltage V (V) — optional</label><input type="number" id="cp-v" value="12"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcParallelPlate()">Compute</button></div>
+        <div class="err" id="cp-err"></div>
+        <div class="readout" id="cp-out">
+          <div class="rline"><span class="rk">Capacitance C</span><span class="rv" id="cp-c"></span></div>
+          <div class="rline"><span class="rk">Charge Q = CV</span><span class="rv" id="cp-q"></span></div>
+          <div class="rline"><span class="rk">Stored energy U</span><span class="rv" id="cp-u"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Two-capacitor network</h3>
+        <div class="formula-strip">Series: 1/C = 1/C₁ + 1/C₂ &nbsp;&nbsp; Parallel: C = C₁ + C₂</div>
+        <div class="grid">
+          <div class="field"><label>C₁ (F)</label><input type="number" id="cn-c1" value="2e-6"></div>
+          <div class="field"><label>C₂ (F)</label><input type="number" id="cn-c2" value="4e-6"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcCapNetwork()">Compute</button></div>
+        <div class="readout" id="cn-out">
+          <div class="rline"><span class="rk">Series C_eq</span><span class="rv" id="cn-series"></span></div>
+          <div class="rline"><span class="rk">Parallel C_eq</span><span class="rv" id="cn-parallel"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 CONDUCTORS/RESISTIVITY -->
+    <section class="section" id="sec-resist">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 06</span>
+        <h2>Conductors &amp; Resistivity</h2>
+        <p>Resistance of a uniform conductor from its material resistivity and geometry, with common material presets.</p>
+      </div>
+      <div class="card">
+        <div class="formula-strip">R = ρ·L / A</div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>Material preset</label>
+          <select id="rz-mat" onchange="applyMaterial()">
+            <option value="1.68e-8">Copper (ρ = 1.68×10⁻⁸ Ω·m)</option>
+            <option value="2.65e-8">Aluminum (ρ = 2.65×10⁻⁸ Ω·m)</option>
+            <option value="1.59e-8">Silver (ρ = 1.59×10⁻⁸ Ω·m)</option>
+            <option value="1.0e-7">Iron (ρ = 1.0×10⁻⁷ Ω·m)</option>
+            <option value="9.6e-6">Nichrome (ρ = 9.6×10⁻⁶ Ω·m)</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </div>
+        <div class="grid">
+          <div class="field"><label>Resistivity ρ (Ω·m)</label><input type="number" id="rz-rho" value="1.68e-8"></div>
+          <div class="field"><label>Length L (m)</label><input type="number" id="rz-l" value="2"></div>
+          <div class="field"><label>Cross-section A (m²)</label><input type="number" id="rz-a" value="1e-6"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcResistivity()">Compute</button></div>
+        <div class="err" id="rz-err"></div>
+        <div class="readout" id="rz-out">
+          <div class="rline"><span class="rk">Resistance R</span><span class="rv" id="rz-r"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 OHM/DC -->
+    <section class="section" id="sec-dc">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 07</span>
+        <h2>Ohm's Law &amp; DC Circuits</h2>
+        <p>Solve V = IR for any missing quantity, get power dissipation, and reduce a three-resistor series/parallel network.</p>
+      </div>
+
+      <div class="card">
+        <h3>Ohm's Law solver</h3>
+        <div class="formula-strip">V = IR &nbsp;&nbsp; P = IV = I²R = V²/R</div>
+        <p style="font-size:12.5px;color:var(--text-dim);margin:-6px 0 14px;">Fill in any two of V, I, R — leave the third blank.</p>
+        <div class="grid">
+          <div class="field"><label>Voltage V (V)</label><input type="number" id="oh-v" placeholder="blank to solve"></div>
+          <div class="field"><label>Current I (A)</label><input type="number" id="oh-i" value="0.5"></div>
+          <div class="field"><label>Resistance R (Ω)</label><input type="number" id="oh-r" value="24"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcOhm()">Compute</button></div>
+        <div class="err" id="oh-err"></div>
+        <div class="readout" id="oh-out">
+          <div class="rline"><span class="rk">Voltage V</span><span class="rv" id="oh-vout"></span></div>
+          <div class="rline"><span class="rk">Current I</span><span class="rv" id="oh-iout"></span></div>
+          <div class="rline"><span class="rk">Resistance R</span><span class="rv" id="oh-rout"></span></div>
+          <div class="rline"><span class="rk">Power P</span><span class="rv" id="oh-pout"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Resistor network (R₁, R₂, R₃)</h3>
+        <div class="formula-strip">Series: R = ΣRᵢ &nbsp;&nbsp; Parallel: 1/R = Σ1/Rᵢ</div>
+        <div class="grid">
+          <div class="field"><label>R₁ (Ω)</label><input type="number" id="rn-r1" value="10"></div>
+          <div class="field"><label>R₂ (Ω)</label><input type="number" id="rn-r2" value="20"></div>
+          <div class="field"><label>R₃ (Ω)</label><input type="number" id="rn-r3" value="30"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcResNetwork()">Compute</button></div>
+        <div class="readout" id="rn-out">
+          <div class="rline"><span class="rk">All series R_eq</span><span class="rv" id="rn-series"></span></div>
+          <div class="rline"><span class="rk">All parallel R_eq</span><span class="rv" id="rn-parallel"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 MAGNETIC FIELDS -->
+    <section class="section" id="sec-magforce">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 08</span>
+        <h2>Magnetic Fields</h2>
+        <p>Force on a moving charge and on a current-carrying wire in an external magnetic field.</p>
+      </div>
+
+      <div class="card">
+        <h3>Force on a moving charge</h3>
+        <div class="formula-strip">F = qvB·sin(θ)</div>
+        <div class="grid">
+          <div class="field"><label>Charge q (C)</label><input type="number" id="mf-q" value="1.6e-19"></div>
+          <div class="field"><label>Speed v (m/s)</label><input type="number" id="mf-v" value="2e6"></div>
+          <div class="field"><label>Field B (T)</label><input type="number" id="mf-b" value="0.5"></div>
+          <div class="field"><label>Angle θ (deg)</label><input type="number" id="mf-theta" value="90"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcMagForce()">Compute</button></div>
+        <div class="err" id="mf-err"></div>
+        <div class="readout" id="mf-out">
+          <div class="rline"><span class="rk">Force F</span><span class="rv" id="mf-f"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Force on a current-carrying wire</h3>
+        <div class="formula-strip">F = I·L·B·sin(θ)</div>
+        <div class="grid">
+          <div class="field"><label>Current I (A)</label><input type="number" id="mw-i" value="3"></div>
+          <div class="field"><label>Length L (m)</label><input type="number" id="mw-l" value="0.4"></div>
+          <div class="field"><label>Field B (T)</label><input type="number" id="mw-b" value="0.2"></div>
+          <div class="field"><label>Angle θ (deg)</label><input type="number" id="mw-theta" value="90"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcWireForce()">Compute</button></div>
+        <div class="readout" id="mw-out">
+          <div class="rline"><span class="rk">Force F</span><span class="rv" id="mw-f"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 BIOT-SAVART / AMPERE -->
+    <section class="section" id="sec-biotsavart">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 09</span>
+        <h2>Biot–Savart Law &amp; Ampère's Law</h2>
+        <p>Magnetic field from three standard current geometries, computed with μ₀ = 4π×10⁻⁷ T·m/A.</p>
+      </div>
+
+      <div class="card">
+        <div class="field" style="margin-bottom:14px;">
+          <label>Geometry</label>
+          <select id="bs-shape" onchange="renderBiotShape()">
+            <option value="wire">Long straight wire — B = μ₀I/(2πr)</option>
+            <option value="loop">Center of circular loop — B = μ₀I/(2R)</option>
+            <option value="solenoid">Inside solenoid — B = μ₀nI</option>
+          </select>
+        </div>
+        <div id="bs-shape-fields"></div>
+        <div class="row-actions"><button class="compute" onclick="calcBiot()">Compute</button></div>
+        <div class="err" id="bs-err"></div>
+        <div class="readout" id="bs-out">
+          <div class="rline"><span class="rk">Magnetic field B</span><span class="rv" id="bs-b"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 FARADAY / LENZ -->
+    <section class="section" id="sec-faraday">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 10</span>
+        <h2>Faraday's Law &amp; Lenz's Law</h2>
+        <p>Induced EMF from a changing magnetic flux through N loops, and the induced current if resistance is known.</p>
+      </div>
+      <div class="card">
+        <div class="formula-strip">EMF = −N·(ΔΦ/Δt) &nbsp;&nbsp; Φ = B·A·cos(θ)</div>
+        <div class="grid">
+          <div class="field"><label>Number of turns N</label><input type="number" id="fd-n" value="100"></div>
+          <div class="field"><label>Initial B (T)</label><input type="number" id="fd-b1" value="0.1"></div>
+          <div class="field"><label>Final B (T)</label><input type="number" id="fd-b2" value="0.4"></div>
+          <div class="field"><label>Loop area A (m²)</label><input type="number" id="fd-a" value="0.02"></div>
+          <div class="field"><label>Angle to normal θ (deg)</label><input type="number" id="fd-theta" value="0"></div>
+          <div class="field"><label>Time interval Δt (s)</label><input type="number" id="fd-t" value="0.5"></div>
+          <div class="field"><label>Circuit resistance R (Ω) — optional</label><input type="number" id="fd-r" value="10"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcFaraday()">Compute</button></div>
+        <div class="err" id="fd-err"></div>
+        <div class="readout" id="fd-out">
+          <div class="rline"><span class="rk">ΔΦ per loop</span><span class="rv" id="fd-dphi"></span></div>
+          <div class="rline"><span class="rk">Induced EMF (magnitude)</span><span class="rv" id="fd-emf"></span></div>
+          <div class="rline"><span class="rk">Induced current I = EMF/R</span><span class="rv" id="fd-i"></span></div>
+          <div class="note">Lenz's law: the induced current flows in the direction that opposes the change in flux that created it — the induced field fights the change, it never reinforces it.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 INDUCTANCE / TRANSFORMERS -->
+    <section class="section" id="sec-inductance">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 11</span>
+        <h2>Inductance &amp; Transformers</h2>
+        <p>Self-inductance of a solenoid, the energy it stores, and the ideal transformer voltage/current/turns relations.</p>
+      </div>
+
+      <div class="card">
+        <h3>Solenoid inductance</h3>
+        <div class="formula-strip">L = μ₀·N²·A / l &nbsp;&nbsp; U = ½LI² &nbsp;&nbsp; EMF = −L·(ΔI/Δt)</div>
+        <div class="grid">
+          <div class="field"><label>Turns N</label><input type="number" id="ind-n" value="500"></div>
+          <div class="field"><label>Cross-section A (m²)</label><input type="number" id="ind-a" value="0.001"></div>
+          <div class="field"><label>Length l (m)</label><input type="number" id="ind-l" value="0.2"></div>
+          <div class="field"><label>Current I (A) — optional</label><input type="number" id="ind-i" value="2"></div>
+          <div class="field"><label>ΔI/Δt (A/s) — optional</label><input type="number" id="ind-didt" value="5"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcInductance()">Compute</button></div>
+        <div class="err" id="ind-err"></div>
+        <div class="readout" id="ind-out">
+          <div class="rline"><span class="rk">Inductance L</span><span class="rv" id="ind-lout"></span></div>
+          <div class="rline"><span class="rk">Stored energy U</span><span class="rv" id="ind-u"></span></div>
+          <div class="rline"><span class="rk">Self-induced EMF</span><span class="rv" id="ind-emf"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Ideal transformer</h3>
+        <div class="formula-strip">Vs/Vp = Ns/Np = Ip/Is</div>
+        <div class="grid">
+          <div class="field"><label>Primary turns Np</label><input type="number" id="tr-np" value="200"></div>
+          <div class="field"><label>Secondary turns Ns</label><input type="number" id="tr-ns" value="800"></div>
+          <div class="field"><label>Primary voltage Vp (V)</label><input type="number" id="tr-vp" value="120"></div>
+          <div class="field"><label>Primary current Ip (A) — optional</label><input type="number" id="tr-ip" value="2"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcTransformer()">Compute</button></div>
+        <div class="err" id="tr-err"></div>
+        <div class="readout" id="tr-out">
+          <div class="rline"><span class="rk">Secondary voltage Vs</span><span class="rv" id="tr-vs"></span></div>
+          <div class="rline"><span class="rk">Secondary current Is</span><span class="rv" id="tr-is"></span></div>
+          <div class="rline"><span class="rk">Turns ratio Ns/Np</span><span class="rv" id="tr-ratio"></span></div>
+          <div class="rline"><span class="rk">Type</span><span class="rv" id="tr-type"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 MAXWELL -->
+    <section class="section" id="sec-maxwell">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 12</span>
+        <h2>Maxwell's Equations</h2>
+        <p>The four equations that unify everything on this bench — reference form, integral form, and what each one says physically.</p>
+      </div>
+      <div class="card">
+        <div class="maxwell-eq">
+          <div class="name">Gauss's Law<br>(Electricity)</div>
+          <div class="eqs">
+            <div class="eq">∇·E = ρ/ε₀</div>
+            <div class="eq">∮E·dA = Q_enc/ε₀</div>
+          </div>
+          <div class="desc">Electric charge is the source of electric field — field lines diverge from positive charge and converge on negative charge.</div>
+        </div>
+        <div class="maxwell-eq">
+          <div class="name">Gauss's Law<br>(Magnetism)</div>
+          <div class="eqs">
+            <div class="eq">∇·B = 0</div>
+            <div class="eq">∮B·dA = 0</div>
+          </div>
+          <div class="desc">There are no magnetic monopoles — every field line that leaves a region must come back in; net magnetic flux through any closed surface is zero.</div>
+        </div>
+        <div class="maxwell-eq">
+          <div class="name">Faraday's Law</div>
+          <div class="eqs">
+            <div class="eq">∇×E = −∂B/∂t</div>
+            <div class="eq">∮E·dl = −dΦ_B/dt</div>
+          </div>
+          <div class="desc">A changing magnetic field creates a circulating electric field — the working principle behind Instrument 10.</div>
+        </div>
+        <div class="maxwell-eq">
+          <div class="name">Ampère–Maxwell Law</div>
+          <div class="eqs">
+            <div class="eq">∇×B = μ₀J + μ₀ε₀·∂E/∂t</div>
+            <div class="eq">∮B·dl = μ₀I_enc + μ₀ε₀·dΦ_E/dt</div>
+          </div>
+          <div class="desc">Electric current, and a changing electric field, both create a circulating magnetic field. Maxwell's addition of the second term predicted electromagnetic waves.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Derived constant</h3>
+        <div class="formula-strip">c = 1 / √(μ₀ε₀) ≈ 2.998×10⁸ m/s</div>
+        <p style="font-size:12.5px;color:var(--text-dim);margin:0;">Maxwell's equations combine into a wave equation for E and B whose speed depends only on ε₀ and μ₀ — this is what identified light as an electromagnetic wave.</p>
+      </div>
+    </section>
+
+    <!-- 13 AC CIRCUITS -->
+    <section class="section" id="sec-ac">
+      <div class="panel-header">
+        <span class="eyebrow">Instrument 13</span>
+        <h2>AC Circuits</h2>
+        <p>Reactance, impedance, phase angle, and resonance for a series RLC circuit driven at angular frequency ω = 2πf.</p>
+      </div>
+      <div class="card">
+        <div class="formula-strip">X_L=ωL &nbsp; X_C=1/(ωC) &nbsp; Z=√(R²+(X_L−X_C)²) &nbsp; f₀=1/(2π√(LC))</div>
+        <div class="grid">
+          <div class="field"><label>Resistance R (Ω)</label><input type="number" id="ac-r" value="50"></div>
+          <div class="field"><label>Inductance L (H)</label><input type="number" id="ac-l" value="0.1"></div>
+          <div class="field"><label>Capacitance C (F)</label><input type="number" id="ac-c" value="1e-6"></div>
+          <div class="field"><label>Frequency f (Hz)</label><input type="number" id="ac-f" value="60"></div>
+          <div class="field"><label>Source Vrms (V) — optional</label><input type="number" id="ac-v" value="120"></div>
+        </div>
+        <div class="row-actions"><button class="compute" onclick="calcAC()">Compute</button></div>
+        <div class="err" id="ac-err"></div>
+        <div class="readout" id="ac-out">
+          <div class="rline"><span class="rk">Angular frequency ω</span><span class="rv" id="ac-omega"></span></div>
+          <div class="rline"><span class="rk">Inductive reactance X_L</span><span class="rv" id="ac-xl"></span></div>
+          <div class="rline"><span class="rk">Capacitive reactance X_C</span><span class="rv" id="ac-xc"></span></div>
+          <div class="rline"><span class="rk">Impedance |Z|</span><span class="rv" id="ac-z"></span></div>
+          <div class="rline"><span class="rk">Phase angle φ</span><span class="rv" id="ac-phi"></span></div>
+          <div class="rline"><span class="rk">Circuit character</span><span class="rv" id="ac-char"></span></div>
+          <div class="rline"><span class="rk">Irms = Vrms/|Z|</span><span class="rv" id="ac-irms"></span></div>
+          <div class="rline"><span class="rk">Resonant frequency f₀</span><span class="rv" id="ac-f0"></span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('sec-'+btn.dataset.section).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+const k = 8.9875517923e9;
+const eps0 = 8.8541878128e-12;
+const mu0 = 4*Math.PI*1e-7;
+const G = 6.67430e-11;
+
+function fmt(x, unit=''){
+  if (x===null || x===undefined || isNaN(x) || !isFinite(x)) return '—';
+  let out;
+  const ax = Math.abs(x);
+  if (ax!==0 && (ax<1e-3 || ax>=1e5)) out = x.toExponential(4);
+  else out = (Math.round(x*1e6)/1e6).toString();
+  return out + (unit? ' '+unit : '');
+}
+function show(id){document.getElementById(id).classList.add('show');}
+function hide(id){document.getElementById(id).classList.remove('show');}
+function setErr(id,msg){const e=document.getElementById(id);e.textContent=msg;e.classList.add('show');}
+function clearErr(id){const e=document.getElementById(id);e.textContent='';e.classList.remove('show');}
+function num(id){return parseFloat(document.getElementById(id).value);}
+
+function calcForces(){
+  clearErr('ff-err');
+  const m1=num('ff-m1'), m2=num('ff-m2'), q1=num('ff-q1'), q2=num('ff-q2'), r=num('ff-r');
+  if ([m1,m2,q1,q2,r].some(isNaN) || r<=0){ setErr('ff-err','Enter all values; r must be > 0.'); return; }
+  const Fg = G*m1*m2/(r*r);
+  const Fe = k*Math.abs(q1*q2)/(r*r);
+  document.getElementById('ff-fg').textContent = fmt(Fg,'N');
+  document.getElementById('ff-fe').textContent = fmt(Fe,'N');
+  document.getElementById('ff-ratio').textContent = Fg!==0 ? fmt(Fe/Fg) : '—';
+  show('ff-out');
+}
+
+function calcCoulomb(){
+  clearErr('cl-err');
+  const q1=num('cl-q1'), q2=num('cl-q2'), r=num('cl-r'), er=num('cl-er');
+  if ([q1,q2,r,er].some(isNaN) || r<=0 || er<=0){ setErr('cl-err','Enter all values; r and εr must be > 0.'); return; }
+  const F = (k/er)*Math.abs(q1*q2)/(r*r);
+  document.getElementById('cl-f').textContent = fmt(F,'N');
+  document.getElementById('cl-dir').textContent = (q1*q2>0) ? 'Repulsive' : (q1*q2<0 ? 'Attractive' : 'Zero charge');
+  show('cl-out');
+}
+
+function calcFieldPotential(){
+  clearErr('ep-err');
+  const q=num('ep-q'), r=num('ep-r'), q0=num('ep-q0');
+  if ([q,r].some(isNaN) || r<=0){ setErr('ep-err','Enter q and r; r must be > 0.'); return; }
+  const E = k*q/(r*r);
+  const V = k*q/r;
+  document.getElementById('ep-e').textContent = fmt(E,'N/C');
+  document.getElementById('ep-v').textContent = fmt(V,'V');
+  if (!isNaN(q0)){
+    document.getElementById('ep-f').textContent = fmt(q0*E,'N');
+    document.getElementById('ep-u').textContent = fmt(q0*V,'J');
+  } else {
+    document.getElementById('ep-f').textContent = '—';
+    document.getElementById('ep-u').textContent = '—';
+  }
+  show('ep-out');
+}
+
+function calcGaussFlux(){
+  const q=num('gs-q');
+  if (isNaN(q)) return;
+  document.getElementById('gs-phi').textContent = fmt(q/eps0,'N·m²/C');
+  show('gs-out');
+}
+
+function renderGaussShape(){
+  const shape = document.getElementById('gs-shape').value;
+  const el = document.getElementById('gs-shape-fields');
+  if (shape==='point'){
+    el.innerHTML = '<div class="grid"><div class="field"><label>Charge Q (C)</label><input type="number" id="gsx-q" value="4e-9"></div><div class="field"><label>Distance r (m)</label><input type="number" id="gsx-r" value="0.2"></div></div>';
+  } else if (shape==='line'){
+    el.innerHTML = '<div class="grid"><div class="field"><label>Linear density λ (C/m)</label><input type="number" id="gsx-lambda" value="2e-6"></div><div class="field"><label>Distance r (m)</label><input type="number" id="gsx-r" value="0.1"></div></div>';
+  } else {
+    el.innerHTML = '<div class="grid"><div class="field"><label>Surface density σ (C/m²)</label><input type="number" id="gsx-sigma" value="3e-6"></div></div>';
+  }
+  hide('gsx-out'); clearErr('gsx-err');
+}
+renderGaussShape();
+
+function calcGaussShape(){
+  clearErr('gsx-err');
+  const shape = document.getElementById('gs-shape').value;
+  let E;
+  if (shape==='point'){
+    const Q=num('gsx-q'), r=num('gsx-r');
+    if ([Q,r].some(isNaN) || r<=0){ setErr('gsx-err','Enter Q and r > 0.'); return; }
+    E = k*Q/(r*r);
+  } else if (shape==='line'){
+    const lam=num('gsx-lambda'), r=num('gsx-r');
+    if ([lam,r].some(isNaN) || r<=0){ setErr('gsx-err','Enter λ and r > 0.'); return; }
+    E = Math.abs(lam)/(2*Math.PI*eps0*r);
+  } else {
+    const sig=num('gsx-sigma');
+    if (isNaN(sig)){ setErr('gsx-err','Enter σ.'); return; }
+    E = Math.abs(sig)/(2*eps0);
+  }
+  document.getElementById('gsx-e').textContent = fmt(E,'N/C');
+  show('gsx-out');
+}
+
+function calcParallelPlate(){
+  clearErr('cp-err');
+  const A=num('cp-a'), d=num('cp-d'), er=num('cp-er'), V=num('cp-v');
+  if ([A,d,er].some(isNaN) || d<=0 || er<=0){ setErr('cp-err','Enter A, d, εr; d and εr must be > 0.'); return; }
+  const C = eps0*er*A/d;
+  document.getElementById('cp-c').textContent = fmt(C,'F');
+  if (!isNaN(V)){
+    document.getElementById('cp-q').textContent = fmt(C*V,'C');
+    document.getElementById('cp-u').textContent = fmt(0.5*C*V*V,'J');
+  } else {
+    document.getElementById('cp-q').textContent='—';
+    document.getElementById('cp-u').textContent='—';
+  }
+  show('cp-out');
+}
+function calcCapNetwork(){
+  const c1=num('cn-c1'), c2=num('cn-c2');
+  if ([c1,c2].some(isNaN) || c1<=0 || c2<=0) return;
+  document.getElementById('cn-series').textContent = fmt(1/((1/c1)+(1/c2)),'F');
+  document.getElementById('cn-parallel').textContent = fmt(c1+c2,'F');
+  show('cn-out');
+}
+
+function applyMaterial(){
+  const sel = document.getElementById('rz-mat').value;
+  if (sel!=='custom') document.getElementById('rz-rho').value = sel;
+}
+function calcResistivity(){
+  clearErr('rz-err');
+  const rho=num('rz-rho'), L=num('rz-l'), A=num('rz-a');
+  if ([rho,L,A].some(isNaN) || A<=0){ setErr('rz-err','Enter ρ, L, A; A must be > 0.'); return; }
+  document.getElementById('rz-r').textContent = fmt(rho*L/A,'Ω');
+  show('rz-out');
+}
+
+function calcOhm(){
+  clearErr('oh-err');
+  const V=num('oh-v'), I=num('oh-i'), R=num('oh-r');
+  const known = [V,I,R].filter(x=>!isNaN(x)).length;
+  if (known<2){ setErr('oh-err','Provide at least two of V, I, R.'); return; }
+  let v=V,i=I,r=R;
+  if (isNaN(v)) v = i*r;
+  else if (isNaN(i)) i = v/r;
+  else if (isNaN(r)) r = v/i;
+  document.getElementById('oh-vout').textContent = fmt(v,'V');
+  document.getElementById('oh-iout').textContent = fmt(i,'A');
+  document.getElementById('oh-rout').textContent = fmt(r,'Ω');
+  document.getElementById('oh-pout').textContent = fmt(v*i,'W');
+  show('oh-out');
+}
+function calcResNetwork(){
+  const r1=num('rn-r1'), r2=num('rn-r2'), r3=num('rn-r3');
+  if ([r1,r2,r3].some(x=>isNaN(x)||x<=0)) return;
+  document.getElementById('rn-series').textContent = fmt(r1+r2+r3,'Ω');
+  document.getElementById('rn-parallel').textContent = fmt(1/((1/r1)+(1/r2)+(1/r3)),'Ω');
+  show('rn-out');
+}
+
+function calcMagForce(){
+  clearErr('mf-err');
+  const q=num('mf-q'), v=num('mf-v'), B=num('mf-b'), th=num('mf-theta');
+  if ([q,v,B,th].some(isNaN)){ setErr('mf-err','Enter all values.'); return; }
+  const F = Math.abs(q)*v*B*Math.sin(th*Math.PI/180);
+  document.getElementById('mf-f').textContent = fmt(F,'N');
+  show('mf-out');
+}
+function calcWireForce(){
+  const I=num('mw-i'), L=num('mw-l'), B=num('mw-b'), th=num('mw-theta');
+  if ([I,L,B,th].some(isNaN)) return;
+  const F = I*L*B*Math.sin(th*Math.PI/180);
+  document.getElementById('mw-f').textContent = fmt(F,'N');
+  show('mw-out');
+}
+
+function renderBiotShape(){
+  const shape = document.getElementById('bs-shape').value;
+  const el = document.getElementById('bs-shape-fields');
+  if (shape==='wire'){
+    el.innerHTML = '<div class="grid"><div class="field"><label>Current I (A)</label><input type="number" id="bsx-i" value="5"></div><div class="field"><label>Distance r (m)</label><input type="number" id="bsx-r" value="0.05"></div></div>';
+  } else if (shape==='loop'){
+    el.innerHTML = '<div class="grid"><div class="field"><label>Current I (A)</label><input type="number" id="bsx-i" value="5"></div><div class="field"><label>Loop radius R (m)</label><input type="number" id="bsx-R" value="0.03"></div></div>';
+  } else {
+    el.innerHTML = '<div class="grid"><div class="field"><label>Current I (A)</label><input type="number" id="bsx-i" value="2"></div><div class="field"><label>Turns per meter n (1/m)</label><input type="number" id="bsx-n" value="2000"></div></div>';
+  }
+  hide('bs-out'); clearErr('bs-err');
+}
+renderBiotShape();
+
+function calcBiot(){
+  clearErr('bs-err');
+  const shape = document.getElementById('bs-shape').value;
+  let B;
+  if (shape==='wire'){
+    const I=num('bsx-i'), r=num('bsx-r');
+    if ([I,r].some(isNaN) || r<=0){ setErr('bs-err','Enter I and r > 0.'); return; }
+    B = mu0*I/(2*Math.PI*r);
+  } else if (shape==='loop'){
+    const I=num('bsx-i'), R=num('bsx-R');
+    if ([I,R].some(isNaN) || R<=0){ setErr('bs-err','Enter I and R > 0.'); return; }
+    B = mu0*I/(2*R);
+  } else {
+    const I=num('bsx-i'), n=num('bsx-n');
+    if ([I,n].some(isNaN)){ setErr('bs-err','Enter I and n.'); return; }
+    B = mu0*n*I;
+  }
+  document.getElementById('bs-b').textContent = fmt(B,'T');
+  show('bs-out');
+}
+
+function calcFaraday(){
+  clearErr('fd-err');
+  const N=num('fd-n'), b1=num('fd-b1'), b2=num('fd-b2'), A=num('fd-a'), th=num('fd-theta'), t=num('fd-t'), R=num('fd-r');
+  if ([N,b1,b2,A,th,t].some(isNaN) || t<=0){ setErr('fd-err','Enter all required values; Δt must be > 0.'); return; }
+  const cos = Math.cos(th*Math.PI/180);
+  const phi1 = b1*A*cos, phi2 = b2*A*cos;
+  const dPhi = phi2-phi1;
+  const emf = Math.abs(N*dPhi/t);
+  document.getElementById('fd-dphi').textContent = fmt(dPhi,'Wb');
+  document.getElementById('fd-emf').textContent = fmt(emf,'V');
+  if (!isNaN(R) && R>0) document.getElementById('fd-i').textContent = fmt(emf/R,'A');
+  else document.getElementById('fd-i').textContent = '—';
+  show('fd-out');
+}
+
+function calcInductance(){
+  clearErr('ind-err');
+  const N=num('ind-n'), A=num('ind-a'), l=num('ind-l'), I=num('ind-i'), didt=num('ind-didt');
+  if ([N,A,l].some(isNaN) || l<=0){ setErr('ind-err','Enter N, A, l; l must be > 0.'); return; }
+  const L = mu0*N*N*A/l;
+  document.getElementById('ind-lout').textContent = fmt(L,'H');
+  document.getElementById('ind-u').textContent = !isNaN(I) ? fmt(0.5*L*I*I,'J') : '—';
+  document.getElementById('ind-emf').textContent = !isNaN(didt) ? fmt(Math.abs(L*didt),'V') : '—';
+  show('ind-out');
+}
+function calcTransformer(){
+  clearErr('tr-err');
+  const Np=num('tr-np'), Ns=num('tr-ns'), Vp=num('tr-vp'), Ip=num('tr-ip');
+  if ([Np,Ns,Vp].some(isNaN) || Np<=0){ setErr('tr-err','Enter Np, Ns, Vp; Np must be > 0.'); return; }
+  const ratio = Ns/Np;
+  const Vs = Vp*ratio;
+  document.getElementById('tr-vs').textContent = fmt(Vs,'V');
+  document.getElementById('tr-is').textContent = !isNaN(Ip) ? fmt(Ip/ratio,'A') : '—';
+  document.getElementById('tr-ratio').textContent = fmt(ratio);
+  document.getElementById('tr-type').textContent = ratio>1 ? 'Step-up' : (ratio<1 ? 'Step-down' : 'Isolation (1:1)');
+  show('tr-out');
+}
+
+function calcAC(){
+  clearErr('ac-err');
+  const R=num('ac-r'), L=num('ac-l'), C=num('ac-c'), f=num('ac-f'), V=num('ac-v');
+  if ([R,L,C,f].some(isNaN) || f<=0 || C<=0){ setErr('ac-err','Enter R, L, C, f; f and C must be > 0.'); return; }
+  const omega = 2*Math.PI*f;
+  const XL = omega*L;
+  const XC = 1/(omega*C);
+  const Z = Math.sqrt(R*R + (XL-XC)*(XL-XC));
+  const phi = Math.atan2(XL-XC, R) * 180/Math.PI;
+  document.getElementById('ac-omega').textContent = fmt(omega,'rad/s');
+  document.getElementById('ac-xl').textContent = fmt(XL,'Ω');
+  document.getElementById('ac-xc').textContent = fmt(XC,'Ω');
+  document.getElementById('ac-z').textContent = fmt(Z,'Ω');
+  document.getElementById('ac-phi').textContent = fmt(phi,'°');
+  document.getElementById('ac-char').textContent = XL>XC ? 'Inductive (V leads I)' : (XL<XC ? 'Capacitive (I leads V)' : 'Resistive (resonance)');
+  document.getElementById('ac-irms').textContent = !isNaN(V) ? fmt(V/Z,'A') : '—';
+  document.getElementById('ac-f0').textContent = fmt(1/(2*Math.PI*Math.sqrt(L*C)),'Hz');
+  show('ac-out');
+}
+</script>
+</body>
+</html>
